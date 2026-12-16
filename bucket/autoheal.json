@@ -1,0 +1,40 @@
+{
+    "version": "0.9.1",
+    "description": "Fixes everyday computer problems in plain words, and asks before every change.",
+    "homepage": "https://autoheal.app",
+    "license": "AGPL-3.0-or-later",
+    "notes": [
+        "Autoheal installs for all users into Program Files with its own setup, and sets up the Autoheal background service.",
+        "Windows asks for admin rights (UAC) during install and uninstall.",
+        "Start it from the Start menu: Autoheal."
+    ],
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/resonanceee/autoheal-app/releases/download/v0.9.1/Autoheal_0.9.1_x64-setup.exe",
+            "hash": "781c9121d15c015fe31e272090fb3396844095ce65b137fc360bfeaeee8bc237"
+        }
+    },
+    "installer": {
+        "script": "Start-Process -Wait -Verb RunAs \"$dir\\$fname\" '/S'"
+    },
+    "uninstaller": {
+        "script": [
+            "# On update the new setup upgrades in place, so only a real uninstall runs the vendor uninstaller.",
+            "if ($cmd -eq 'uninstall') {",
+            "    $key = Get-ItemProperty -ErrorAction Ignore 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\Autoheal'",
+            "    if ($key) { Start-Process -Wait -Verb RunAs $key.UninstallString.Trim('\"') '/S' }",
+            "}"
+        ]
+    },
+    "checkver": {
+        "url": "https://autoheal.app/version.json",
+        "jsonpath": "$.windows.version"
+    },
+    "autoupdate": {
+        "architecture": {
+            "64bit": {
+                "url": "https://github.com/resonanceee/autoheal-app/releases/download/v$version/Autoheal_$version_x64-setup.exe"
+            }
+        }
+    }
+}
